@@ -145,9 +145,9 @@ function urlencodePath($path) {
 	<head>
 		<meta charset='utf-8'>
 		<title><?php echo htmlspecialchars($folderTitle); ?></title>
-		<link rel='stylesheet' type='text/css' href='<?php echo str_repeat('../', $pathDepth); ?>css/main.css?v=3' />
+		<link rel='stylesheet' type='text/css' href='<?php echo str_repeat('../', $pathDepth); ?>css/main.css?v=4' />
 		<script src='<?php echo str_repeat('../', $pathDepth); ?>js/3dfx.js'></script>
-		<script src='<?php echo str_repeat('../', $pathDepth); ?>js/lightbox.js?v=4'></script>
+		<script src='<?php echo str_repeat('../', $pathDepth); ?>js/lightbox.js?v=5'></script>
 		<meta name='viewport' content='width=device-width, initial-scale=1.0'>
 		<script>
 			function downloadAll() {
@@ -274,41 +274,46 @@ function urlencodePath($path) {
 			<div id='lightboxLoading' class='hidden' role='status' aria-label='Loading image'>
 				<div class='animRotate'><?php require('img/loader.svg'); ?></div>
 			</div>
-			<!-- caption text -->
-			<div id='lightboxCaptionContainer'>
-				<div id='lightboxCaptionTitle'></div>
-				<div id='lightboxCaptionText'></div>
-			</div>
-			<!-- top menu controls -->
-			<div id='lightboxControls'>
-				<a id='btnLightboxSlideshowPlay' onclick='lightboxSlideshowPlay()'>
-					<?php require('img/play.svg'); ?>
-				</a>
-				<a id='btnLightboxSlideshowPause' onclick='lightboxSlideshowPause()' class='hidden'>
-					<?php require('img/pause.svg'); ?>
-				</a>
-				<a id='btnLightboxFullscreen' onclick='lightboxFullscreen()'>
-					<?php require('img/fullscreen.svg'); ?>
-				</a>
-				<a id='btnLightboxFullscreenExit' onclick='lightboxFullscreenExit()' class='hidden'>
-					<?php require('img/fullscreen-exit.svg'); ?>
-				</a>
-				<a id='btnLightboxDownload' download href='' onclick='loader(this, true, 1000)'>
-					<?php require('img/download.svg'); ?>
-				</a>
-				<a id='btnLightboxInfoOpen' onclick='lightboxInfoOpen()'>
-					<?php require('img/info.svg'); ?>
-				</a>
-				<a id='btnLightboxInfoClose' onclick='lightboxInfoClose()' class='hidden'>
-					<?php require('img/info-close.svg'); ?>
-				</a>
-				<a id='btnLightboxClose' onclick='lightboxClose()'>
-					<?php require('img/close.svg'); ?>
-				</a>
+			<!-- caption text and top menu controls -->
+			<div id='lightboxTop'>
+				<div id='lightboxCaptionContainer'>
+					<div id='lightboxCaptionTitle'></div>
+					<div id='lightboxCaptionText'></div>
+				</div>
+				<div id='lightboxControls'>
+					<a id='btnLightboxSlideshowPlay' onclick='lightboxSlideshowPlay()'>
+						<?php require('img/play.svg'); ?>
+					</a>
+					<a id='btnLightboxSlideshowPause' onclick='lightboxSlideshowPause()' class='hidden'>
+						<?php require('img/pause.svg'); ?>
+					</a>
+					<a id='btnLightboxFullscreen' onclick='lightboxFullscreen()'>
+						<?php require('img/fullscreen.svg'); ?>
+					</a>
+					<a id='btnLightboxFullscreenExit' onclick='lightboxFullscreenExit()' class='hidden'>
+						<?php require('img/fullscreen-exit.svg'); ?>
+					</a>
+					<a id='btnLightboxDownload' download href='' onclick='loader(this, true, 1000)'>
+						<?php require('img/download.svg'); ?>
+					</a>
+					<a id='btnLightboxInfoOpen' onclick='lightboxInfoOpen()'>
+						<?php require('img/info.svg'); ?>
+					</a>
+					<a id='btnLightboxInfoClose' onclick='lightboxInfoClose()' class='hidden'>
+						<?php require('img/info-close.svg'); ?>
+					</a>
+					<a id='btnLightboxClose' onclick='lightboxClose()'>
+						<?php require('img/close.svg'); ?>
+					</a>
+				</div>
 			</div>
 			<!-- prev/next buttons -->
 			<a id='btnLightboxPrev' onclick='lightboxNext(-1, true)'>&#10094;</a>
 			<a id='btnLightboxNext' onclick='lightboxNext(1, true)'>&#10095;</a>
+			<!-- caption text -->
+			<div id='lightboxChapterContainer'>
+				<div id='lightboxChapters'></div>
+			</div>
 		</div>
 
 		<div id='footer'>

@@ -20,14 +20,15 @@ h1, h2, h3 {
 	text-align: center;
 }
 
+a {
+	text-decoration: none;
+}
+
 #footer {
 	font-size: 80%;
 	opacity: 0.4;
 	margin-top: 25px;
 	text-align: center;
-}
-#footer a {
-	text-decoration: none;
 }
 
 #galleryempty {
@@ -138,6 +139,9 @@ h1, h2, h3 {
 #lightbox.fullscreen #lightboxControls svg {
 	fill: white;
 }
+#lightboxControls svg {
+	display: block;
+}
 #lightboxImg, #lightboxVideo {
 	object-fit: contain;
 	position: absolute;
@@ -170,42 +174,64 @@ h1, h2, h3 {
 #lightbox.fullscreen #lightboxImg {
 	filter: none;
 }
-#lightboxCaptionContainer {
-	display: none;
-	flex-direction: column;
-	justify-content: center;
-	gap: 5px;
-	padding: 25px 15px 15px 15px;
-	position: absolute;
-	bottom: 0px;
+#lightboxTop {
+	display: flex;
+	justify-content: space-between;
+	position: fixed;
+	z-index: 3;
+	top: 0px;
 	left: 0px;
 	right: 0px;
-	max-height: calc(100% - 90px);
-	overflow: auto;
-	font-size: 110%;
-	text-align: center;
-	color: white;
-	background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.6) 20%);
+	pointer-events: none;
+	transition: opacity 0.2s ease;
 }
-#lightboxCaptionContainer.visible {
-	display: block;
+#lightbox.fullscreen #lightboxTop {
+	opacity: 0;
+}
+#lightbox #lightboxTop.visible {
+	opacity: 1;
+}
+#lightboxTop > * {
+	pointer-events: auto;
+}
+#lightboxCaptionContainer {
+	align-self: center;
+	padding: 15px;
 }
 #lightboxCaptionContainer > #lightboxCaptionTitle {
 	font-weight: bold;
 }
-#lightboxCaptionContainer > #lightboxCaptionText > a.chapter {
+#lightboxChapterContainer {
+	display: none;
+	position: absolute;
+	top: 0; bottom: 0;
+	left: 0; right: 0;
+	z-index: 2;
+	font-size: 110%;
+	background: rgba(255,255,255,0.6);
+	backdrop-filter: blur(8px);
+}
+#lightboxChapterContainer.visible {
 	display: block;
-	padding: 10px;
+}
+#lightboxChapterContainer #lightboxChapters {
+	margin-top: 60px;
+	overflow: auto;
+	height: calc(100% - 60px);
+}
+#lightboxChapterContainer a.chapter {
+	display: block;
+	padding: 10px 15px;
 	cursor: pointer;
 }
-#lightboxCaptionContainer > #lightboxCaptionText > a.chapter:hover,
-#lightboxCaptionContainer > #lightboxCaptionText > a.chapter:focus {
+#lightboxChapterContainer a.chapter:hover,
+#lightboxChapterContainer a.chapter:focus {
 	background: rgba(255,255,255,0.2);
 }
-#lightboxCaptionContainer > #lightboxCaptionText > a.chapter:active {
+#lightboxChapterContainer a.chapter:active {
 	background: rgba(255,255,255,0.4);
 }
-#lightboxCaptionContainer > #lightboxCaptionText > a.chapter > span.time {
+#lightboxChapterContainer a.chapter > span.time {
 	opacity: 0.6;
 	margin-inline-end: 5px;
 }
@@ -223,16 +249,10 @@ h1, h2, h3 {
 }
 #lightboxControls {
 	display: flex;
-	position: fixed;
-	top: 5px;
-	right: 5px;
-	transition: opacity 0.2s ease;
-}
-#lightbox.fullscreen #lightboxControls {
-	opacity: 0;
-}
-#lightbox #lightboxControls.visible {
-	opacity: 1;
+	align-items: flex-start;
+	align-self: flex-start;
+	flex-shrink: 0;
+	padding: 8px;
 }
 #lightboxControls > a {
 	padding: 8px;
@@ -248,6 +268,7 @@ h1, h2, h3 {
 #btnLightboxPrev, #btnLightboxNext {
 	cursor: pointer;
 	position: absolute;
+	z-index: 2;
 	top: 50%;
 	width: auto;
 	padding: 16px;
@@ -294,6 +315,21 @@ a.button {
 	100% { transform: rotate(360deg); }
 }
 
+@media (max-width: 499px) {
+	#lightboxTop {
+		flex-direction: column;
+		text-align: center;
+	}
+	#lightboxControls {
+		padding: 0;
+		align-self: center;
+	}
+	#lightboxChapterContainer #lightboxChapters {
+		margin-top: 140px;
+		height: calc(100% - 140px);
+	}
+}
+
 @media (prefers-color-scheme: dark) {
 	body {
 		background-color: black;
@@ -310,6 +346,9 @@ a.button {
 	}
 	#lightboxBack {
 		background-color: rgba(0,0,0,0.8);
+	}
+	#lightboxChapterContainer {
+		background: rgba(0,0,0,0.6);
 	}
 	#lightboxControls svg,
 	a.button svg {

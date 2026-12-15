@@ -49,12 +49,52 @@ document.addEventListener('keydown', function(event) {
 });
 var mouseMoveTimeout = null;
 var showLightboxControls = function() {
-	lightboxControls.classList.add('visible');
+	lightboxTop.classList.add('visible');
 	clearTimeout(mouseMoveTimeout);
-	mouseMoveTimeout = setTimeout(function(e){ lightboxControls.classList.remove('visible'); }, 2000);
+	mouseMoveTimeout = setTimeout(function(e){ lightboxTop.classList.remove('visible'); }, 2000);
 }
 document.addEventListener('mousemove', showLightboxControls);
 document.addEventListener('touchend', showLightboxControls);
+
+// swipe left/right - next/prev image
+const LIGHTBOX_SWIPE_MIN_DISTANCE = 50; // px
+const LIGHTBOX_SWIPE_MAX_DURATION = 800; // ms
+var lightboxSwipeStart = null;
+document.addEventListener('DOMContentLoaded', function() {
+	lightbox.addEventListener('touchstart', function(e) {
+		lightboxSwipeStart = null;
+		// ignore multi-touch gestures (pinch zoom)
+		if(e.touches.length != 1) return;
+		// ignore while zoomed in, the user wants to pan
+		if(window.visualViewport && window.visualViewport.scale > 1) return;
+		// ignore touches on the native video controls (e.g. seek bar)
+		if(e.target.tagName == 'VIDEO') {
+			let rect = e.target.getBoundingClientRect();
+			if(e.touches[0].clientY > rect.bottom - 80) return;
+		}
+		lightboxSwipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: Date.now() };
+	}, { passive: true });
+	lightbox.addEventListener('touchmove', function(e) {
+		// a second finger was added, so this is no swipe
+		if(e.touches.length != 1) lightboxSwipeStart = null;
+	}, { passive: true });
+	lightbox.addEventListener('touchend', function(e) {
+		if(!lightboxSwipeStart || e.changedTouches.length != 1) return;
+		let dx = e.changedTouches[0].clientX - lightboxSwipeStart.x;
+		let dy = e.changedTouches[0].clientY - lightboxSwipeStart.y;
+		let duration = Date.now() - lightboxSwipeStart.time;
+		lightboxSwipeStart = null;
+		if(duration > LIGHTBOX_SWIPE_MAX_DURATION) return;
+		if(Math.abs(dx) < LIGHTBOX_SWIPE_MIN_DISTANCE) return;
+		// mainly horizontal movement only, so vertical scrolling is not affected
+		if(Math.abs(dx) < Math.abs(dy) * 1.5) return;
+		if(lightboxSlides.length < 2) return;
+		lightboxNext(dx < 0 ? 1 : -1, true);
+	}, { passive: true });
+	lightbox.addEventListener('touchcancel', function() {
+		lightboxSwipeStart = null;
+	}, { passive: true });
+}, false);
 
 function formatSeconds(totalSeconds) {
 	hours = Math.floor(totalSeconds / 3600);
@@ -105,7 +145,7 @@ function lightboxShow(element) {
 		],
 		{ duration: LIGHTBOX_ANIM_DURATION/4, easing: 'ease-in-out' }
 	);
-	[lightboxBack, lightboxControls, btnLightboxPrev, btnLightboxNext].forEach(function(item) {
+	[lightboxBack, lightboxTop, btnLightboxPrev, btnLightboxNext].forEach(function(item) {
 		item.animate(
 			[
 				{ opacity: '0' },
@@ -148,7 +188,7 @@ function lightboxClose() {
 	}, LIGHTBOX_ANIM_DURATION/4*3).onfinish = (event) => {
 		lightbox.style.display = '';
 	};
-	[lightboxBack, lightboxControls, btnLightboxPrev, btnLightboxNext].forEach(function(item) {
+	[lightboxBack, lightboxTop, btnLightboxPrev, btnLightboxNext].forEach(function(item) {
 		item.animate(
 			[
 				{ opacity: '1' },
@@ -167,6 +207,8 @@ function lightboxNext(step, manual = false) {
 	const request = ++lightboxImageRequest;
 	lightboxSetLoading(manual);
 	lightboxVideo.pause();
+	lightboxChapters.replaceChildren();
+	lightboxUpdateInfoButton();
 
 	if(lightboxSlideIndex + step >= lightboxSlides.length) {
 		// jump to first if next btn clicked on last element
@@ -195,6 +237,9 @@ function lightboxNext(step, manual = false) {
 		element.controls = true;
 		element.setAttribute('playsinline', true);
 		element.addEventListener('loadeddata', function(){
+			// ignore late events from a video which is no longer displayed
+			if(request !== lightboxImageRequest) return;
+			lightboxChapters.replaceChildren();
 			for(var i=0; i<lightboxVideo.textTracks.length; i++) {
 				if(lightboxVideo.textTracks[i].kind != 'chapters') continue;
 				for(var n=0; n<lightboxVideo.textTracks[i].cues.length; n++) {
@@ -202,6 +247,7 @@ function lightboxNext(step, manual = false) {
 					let cuePoint = lightboxVideo.textTracks[i].cues[n];
 					let btn = document.createElement('A');
 					btn.classList.add('chapter');
+					btn.href = '#';
 					let spnTime = document.createElement('SPAN');
 					spnTime.classList.add('time');
 					spnTime.innerText = formatSeconds(cuePoint.startTime);
@@ -214,11 +260,12 @@ function lightboxNext(step, manual = false) {
 						lightboxVideo.currentTime = cuePoint.startTime;
 						lightboxVideo.play();
 					});
-					lightboxCaptionText.appendChild(btn);
+					lightboxChapters.appendChild(btn);
 				}
 			}
+			lightboxUpdateInfoButton();
 		});
-		lightbox.insertBefore(element, lightboxCaptionContainer);
+		lightbox.insertBefore(element, lightboxChapterContainer);
 		// add new text tracks
 		let elements = lightboxSlides[lightboxSlideIndex].querySelectorAll('track');
 		for(i = 0; i < elements.length; i ++) {
@@ -283,15 +330,21 @@ function lightboxNext(step, manual = false) {
 	lightboxCaptionText.innerText = lightboxSlides[lightboxSlideIndex].getAttribute('media_subtitle');
 }
 
+var lightboxInfoVisible = false;
+function lightboxUpdateInfoButton() {
+	// the info button toggles the chapter list, so only offer it if there are chapters
+	const hasChapters = lightboxChapters.children.length > 0;
+	lightboxChapterContainer.classList.toggle('visible', hasChapters && lightboxInfoVisible);
+	btnLightboxInfoOpen.classList.toggle('hidden', !hasChapters || lightboxInfoVisible);
+	btnLightboxInfoClose.classList.toggle('hidden', !hasChapters || !lightboxInfoVisible);
+}
 function lightboxInfoOpen() {
-	lightboxCaptionContainer.classList.add('visible');
-	btnLightboxInfoOpen.classList.add('hidden');
-	btnLightboxInfoClose.classList.remove('hidden');
+	lightboxInfoVisible = true;
+	lightboxUpdateInfoButton();
 }
 function lightboxInfoClose() {
-	lightboxCaptionContainer.classList.remove('visible');
-	btnLightboxInfoOpen.classList.remove('hidden');
-	btnLightboxInfoClose.classList.add('hidden');
+	lightboxInfoVisible = false;
+	lightboxUpdateInfoButton();
 }
 
 function lightboxFullscreen() {
